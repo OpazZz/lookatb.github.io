@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1220">
+  <meta name="description" content="BoursePilot - suivi boursier et simulateur d'investissement">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <title>BoursePilot</title>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand"><div class="brand-mark">B</div><div><strong>BoursePilot</strong><small>Investir avec méthode</small></div></div>
+      <nav class="main-nav" aria-label="Navigation principale">
+        <button class="nav-link active" data-page="dashboard"><span>◫</span> Tableau de bord</button>
+        <button class="nav-link" data-page="simulator"><span>▤</span> Simulateur</button>
+        <button class="nav-link" data-page="markets"><span>⌁</span> Marchés</button>
+        <button class="nav-link" data-page="portfolio"><span>◉</span> Portefeuille</button>
+        <button class="nav-link" data-page="settings"><span>⚙</span> Paramètres</button>
+      </nav>
+      <div class="sidebar-bottom"><span class="live-dot"></span> Espace de simulation<br><small>Aucun ordre réel n'est envoyé</small></div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div><div class="eyebrow">ESPACE INVESTISSEUR</div><h1 id="page-title">Tableau de bord</h1></div>
+        <div class="top-actions"><span class="market-status"><i></i> Mode simulation</span><button class="icon-button" id="install-btn" hidden title="Installer l'application">↓</button></div>
+      </header>
+
+      <section class="page active" id="page-dashboard">
+        <div class="welcome-row"><div><h2>Bonjour, investisseur 👋</h2><p>Voici une vue d'ensemble de tes investissements simulés.</p></div><div class="date-chip" id="today-label"></div></div>
+        <div class="metric-grid">
+          <article class="metric-card featured"><div class="metric-label">Capital projeté</div><div class="metric-value" id="dash-value">—</div><div class="metric-foot" id="dash-duration">Simulation actuelle</div><div class="metric-icon">↗</div></article>
+          <article class="metric-card"><div class="metric-label">Total de tes versements</div><div class="metric-value" id="dash-invested">—</div><div class="metric-foot">Capital initial + mensualités</div></article>
+          <article class="metric-card"><div class="metric-label">Gain estimé</div><div class="metric-value positive" id="dash-gain">—</div><div class="metric-foot">Après frais et impôts sur dividendes</div></article>
+          <article class="metric-card"><div class="metric-label">Dividendes nets cumulés</div><div class="metric-value" id="dash-dividends">—</div><div class="metric-foot" id="dash-dividend-mode">Selon tes paramètres</div></article>
+        </div>
+        <div class="content-grid">
+          <article class="panel chart-panel"><div class="panel-heading"><div><h3>Projection du capital</h3><p>Évolution estimée de ton investissement</p></div><span class="tag">Simulation</span></div><canvas id="dashboard-chart" height="250"></canvas><div class="chart-legend"><span><i class="legend-line"></i> Valeur estimée</span><span><i class="legend-line muted"></i> Versements cumulés</span></div></article>
+          <article class="panel"><div class="panel-heading"><div><h3>Hypothèses actuelles</h3><p>Paramètres du simulateur</p></div><button class="text-button" data-go="simulator">Modifier →</button></div><div class="assumption-list" id="assumption-list"></div></article>
+        </div>
+        <article class="panel market-strip"><div class="panel-heading"><div><h3>À surveiller</h3><p>Quelques références de marché</p></div><button class="text-button" data-go="markets">Voir les marchés →</button></div><div class="watch-preview" id="watch-preview"></div></article>
+      </section>
+
+      <section class="page" id="page-simulator">
+        <div class="section-intro"><div><h2>Simulateur d'investissement</h2><p>Modifie librement chaque hypothèse pour mesurer son impact sur ton capital.</p></div><button class="primary-button" id="run-simulation">↻ Actualiser la simulation</button></div>
+        <div class="sim-layout">
+          <article class="panel settings-panel">
+            <div class="panel-heading"><div><h3>Paramètres du placement</h3><p>Les valeurs sont enregistrées sur cet appareil.</p></div><span class="tag">Personnalisable</span></div>
+            <div class="form-grid">
+              <label>Capital initial (€)<input type="number" min="0" step="0.01" id="initial" value="100"></label>
+              <label>Versement mensuel (€)<input type="number" min="0" step="0.01" id="monthly" value="25"></label>
+              <label>Durée (années)<input type="number" min="1" max="60" step="1" id="years" value="10"></label>
+              <label>Frais par achat (€)<input type="number" min="0" step="0.01" id="fee" value="1"></label>
+              <label>Performance annuelle hors dividendes (%)<input type="number" step="0.1" id="rate" value="7"></label>
+              <label>Rendement annuel du dividende (%)<input type="number" min="0" step="0.1" id="dividend" value="2"></label>
+              <label>Fiscalité sur dividendes (%)<input type="number" min="0" max="100" step="0.1" id="tax" value="31.4"></label>
+              <label>Hausse annuelle des versements (%)<input type="number" min="0" step="0.1" id="stepup" value="0"></label>
+              <label>Fréquence des achats<select id="frequency"><option value="monthly">Mensuelle</option><option value="quarterly">Trimestrielle</option><option value="yearly">Annuelle</option></select></label>
+              <label>Enveloppe fiscale<select id="wrapper"><option value="cto">Compte-titres (simulation)</option><option value="pea">PEA (fiscalité à paramétrer)</option><option value="other">Autre / personnalisée</option></select></label>
+              <label class="wide">Dividendes<select id="dividend-mode"><option value="reinvest">Réinvestir les dividendes nets</option><option value="cash">Conserver en espèces</option></select></label>
+            </div>
+            <div class="info-note">Modèle simplifié : rendement régulier, achats périodiques et fiscalité appliquée aux dividendes distribués. Les impôts sur plus-values ne sont pas déduits tant qu'aucune vente n'est simulée.</div>
+            <div class="button-row"><button class="primary-button" id="save-settings">Enregistrer les paramètres</button><button class="secondary-button" id="reset-settings">Réinitialiser</button></div>
+          </article>
+          <div class="sim-results">
+            <article class="panel result-main"><div class="metric-label">Valeur finale estimée</div><div class="result-value" id="result-value">—</div><div class="result-sub" id="result-return">—</div><div class="result-pills"><span id="result-invested">Versements : —</span><span id="result-fees">Frais : —</span></div></article>
+            <div class="mini-results"><article class="panel mini-card"><span>Plus-value estimée</span><strong id="result-gain">—</strong></article><article class="panel mini-card"><span>Dividendes nets cumulés</span><strong id="result-dividends">—</strong></article><article class="panel mini-card"><span>Espèces disponibles</span><strong id="result-cash">—</strong></article><article class="panel mini-card"><span>Nombre d'achats</span><strong id="result-orders">—</strong></article></div>
+            <article class="panel"><div class="panel-heading"><div><h3>Scénarios de rendement</h3><p>Hypothèses annuelles hors dividendes</p></div></div><div id="scenario-list" class="scenario-list"></div></article>
+          </div>
+        </div>
+        <article class="panel"><div class="panel-heading"><div><h3>Projection année par année</h3><p>Capital versé, valeur estimée et dividendes nets</p></div></div><div class="table-wrap"><table><thead><tr><th>Année</th><th>Versements cumulés</th><th>Frais cumulés</th><th>Valeur des titres</th><th>Dividendes nets</th><th>Valeur totale</th></tr></thead><tbody id="year-table"></tbody></table></div></article>
+      </section>
+
+      <section class="page" id="page-markets">
+        <div class="section-intro"><div><h2>Marchés mondiaux</h2><p>Actions, ETF et cryptomonnaies à suivre dans une seule liste.</p></div><button class="primary-button" id="refresh-market">↻ Actualiser les cours</button></div>
+        <div class="panel api-panel"><div><strong>Connexion aux données de marché</strong><p>Ajoute une clé API Twelve Data pour récupérer les cotations disponibles avec ton abonnement. Sans clé, les cours affichés restent des exemples et ne sont pas des cotations actuelles.</p></div><div class="api-controls"><input type="password" id="api-key" placeholder="Clé API Twelve Data"><button class="secondary-button" id="save-api">Enregistrer</button></div><small id="market-message">Aucune clé API configurée.</small></div>
+        <div class="panel"><div class="panel-heading"><div><h3>Liste de surveillance</h3><p>Les symboles peuvent être modifiés ou complétés.</p></div><span class="tag">Watchlist</span></div><div class="add-symbol"><input id="new-symbol" placeholder="Symbole (ex. NVDA, VWCE, BTC/USD)"><input id="new-name" placeholder="Nom / description"><select id="new-type"><option>Action</option><option>ETF</option><option>Crypto</option><option>Indice</option></select><button class="primary-button" id="add-symbol">Ajouter</button></div><div class="table-wrap"><table><thead><tr><th>Instrument</th><th>Type</th><th>Dernier cours</th><th>Variation</th><th>Source</th><th></th></tr></thead><tbody id="market-table"></tbody></table></div></div>
+        <p class="disclaimer">Les données de marché dépendent du fournisseur, du marché et du niveau d'accès API. Elles peuvent être différées. BoursePilot ne fournit pas de conseil en investissement.</p>
+      </section>
+
+      <section class="page" id="page-portfolio">
+        <div class="section-intro"><div><h2>Mon portefeuille virtuel</h2><p>Enregistre des positions pour suivre ton portefeuille indépendamment du simulateur.</p></div></div>
+        <div class="metric-grid compact"><article class="metric-card"><div class="metric-label">Valeur d'achat saisie</div><div class="metric-value" id="portfolio-cost">0,00 €</div></article><article class="metric-card"><div class="metric-label">Positions suivies</div><div class="metric-value" id="portfolio-count">0</div></article><article class="metric-card"><div class="metric-label">Valeur actuelle renseignée</div><div class="metric-value" id="portfolio-current">0,00 €</div></article></div>
+        <article class="panel"><div class="panel-heading"><div><h3>Ajouter une position</h3><p>Tu peux saisir le cours actuel manuellement.</p></div></div><div class="add-position"><input id="holding-symbol" placeholder="Symbole (ex. CW8)"><input id="holding-name" placeholder="Nom"><input id="holding-quantity" type="number" min="0" step="0.0001" placeholder="Quantité"><input id="holding-buy" type="number" min="0" step="0.01" placeholder="Prix moyen d'achat (€)"><input id="holding-current" type="number" min="0" step="0.01" placeholder="Cours actuel (€)"><button class="primary-button" id="add-holding">Ajouter</button></div><div class="table-wrap"><table><thead><tr><th>Instrument</th><th>Quantité</th><th>Prix moyen</th><th>Cours actuel</th><th>Valeur</th><th>Performance</th><th></th></tr></thead><tbody id="holding-table"></tbody></table></div></article>
+      </section>
+
+      <section class="page" id="page-settings">
+        <div class="section-intro"><div><h2>Paramètres de l'application</h2><p>Préférences, données et confidentialité.</p></div></div>
+        <article class="panel settings-info"><h3>À propos de BoursePilot</h3><p>BoursePilot V1 est un outil personnel de simulation et de suivi. Les simulations ne prédisent pas les performances futures et les cotations nécessitent une connexion à un fournisseur de données.</p><div class="settings-row"><span>Version</span><strong>1.0.0</strong></div><div class="settings-row"><span>Stockage</span><strong>Local sur cet appareil</strong></div><div class="settings-row"><span>Mode</span><strong>Simulation uniquement</strong></div><div class="settings-row"><span>Marchés</span><strong>Monde entier</strong></div><button class="danger-button" id="clear-data">Effacer toutes mes données locales</button></article>
+      </section>
+      <footer>BOURSEPILOT <span>•</span> Outil de simulation — Les performances passées et projetées ne garantissent aucun rendement futur.</footer>
+    </main>
+  </div>
+  <nav class="mobile-nav">
+    <button class="active" data-page="dashboard"><span>◫</span>Accueil</button><button data-page="simulator"><span>▤</span>Simuler</button><button data-page="markets"><span>⌁</span>Marchés</button><button data-page="portfolio"><span>◉</span>Portefeuille</button><button data-page="settings"><span>⚙</span>Réglages</button>
+  </nav>
+  <script src="./app.js"></script>
+</body>
+</html>
